@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PREPARE | Preventive Readiness Activation & Routing Engine</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #f0f4fa;
+      --border: #d9e2ef;
+      --text: #18324a;
+      --muted: #5e7489;
+      --primary: #0f6ab8;
+      --primary-dark: #0b4f8a;
+      --success: #1d7a43;
+      --warn: #b16b00;
+      --danger: #b33a3a;
+      --shadow: 0 14px 34px rgba(17, 37, 62, 0.08);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #f8fbff 0%, #f3f7fc 100%);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), #59a2e5);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .view-switcher {
+      display: flex;
+      gap: 10px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 26px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      background: rgba(15, 106, 184, 0.08);
+      border-radius: 999px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+    }
+
+    .hero-card h2 {
+      margin: 0 0 12px;
+      font-size: 2rem;
+      line-height: 1.1;
+    }
+
+    .hero-card p {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 72ch;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .metric .label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+    }
+
+    .metric strong {
+      font-size: 1.6rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .metric small {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .highlight-list {
+      padding: 22px;
+    }
+
+    .highlight-list h3 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+    }
+
+    .highlight-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .highlight-item:first-of-type { border-top: none; padding-top: 0; }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      margin-top: 6px;
+      background: linear-gradient(135deg, var(--primary), #61b2ff);
+      flex: 0 0 auto;
+    }
+
+    .highlight-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .highlight-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .card {
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-header h3 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .section-header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .patient-banner {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+      padding: 18px;
+      background: linear-gradient(135deg, rgba(15,106,184,0.08), rgba(89,162,229,0.08));
+      border-radius: 18px;
+      border: 1px solid rgba(15,106,184,0.15);
+      margin-bottom: 18px;
+    }
+
+    .patient-banner h4,
+    .screening-card h4,
+    .provider-card h4,
+    .analytics-card h4,
+    .ehr-box h4 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .patient-banner p,
+    .screening-card p,
+    .provider-card p,
+    .analytics-card p,
+    .ehr-box p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.93rem;
+    }
+
+    .key-details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .detail-box {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .detail-box span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .detail-box strong {
+      font-size: 0.97rem;
+    }
+
+    .screening-list,
+    .provider-list,
+    .analytics-list,
+    .timeline {
+      display: grid;
+      gap: 14px;
+    }
+
+    .screening-card,
+    .provider-card,
+    .analytics-card,
+    .timeline-item,
+    .ehr-box {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      background: var(--surface);
+    }
+
+    .screening-top,
+    .provider-top,
+    .analytics-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .status.priority {
+      background: rgba(179, 58, 58, 0.1);
+      color: var(--danger);
+      border-color: rgba(179, 58, 58, 0.18);
+    }
+
+    .status.recommended {
+      background: rgba(177, 107, 0, 0.1);
+      color: var(--warn);
+      border-color: rgba(177, 107, 0, 0.18);
+    }
+
+    .status.ready {
+      background: rgba(29, 122, 67, 0.1);
+      color: var(--success);
+      border-color: rgba(29, 122, 67, 0.18);
+    }
+
+    .option-grid {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .option-btn,
+    .action-btn,
+    .secondary-btn,
+    .approve-btn,
+    .ghost-btn {
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-size: 0.93rem;
+    }
+
+    .option-btn {
+      background: white;
+      border: 1px solid var(--border);
+      text-align: left;
+      padding: 14px 16px;
+      color: var(--text);
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: rgba(15, 106, 184, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(15,106,184,0.14);
+    }
+
+    .option-btn small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .action-row,
+    .provider-actions,
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .action-btn,
+    .approve-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 16px;
+    }
+
+    .action-btn:hover,
+    .approve-btn:hover,
+    .tab-btn:hover { transform: translateY(-1px); }
+
+    .secondary-btn,
+    .ghost-btn {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .microcopy {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .sidebar-stack {
+      display: grid;
+      gap: 18px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .timeline-step {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      background: rgba(15,106,184,0.1);
+      color: var(--primary);
+      border: 1px solid rgba(15,106,184,0.16);
+    }
+
+    .timeline-item strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.96rem;
+    }
+
+    .mini-stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .mini-stat {
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .mini-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+    }
+
+    .mini-stat strong {
+      font-size: 1.15rem;
+    }
+
+    .ehr-code {
+      background: #0f1720;
+      color: #e9f1fb;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .provider-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(29, 122, 67, 0.1);
+      color: var(--success);
+      font-weight: 800;
+      font-size: 0.8rem;
+      border: 1px solid rgba(29, 122, 67, 0.2);
+    }
+
+    .chart-bars {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 52px;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .bar-track {
+      background: var(--surface-2);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), #59a2e5);
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    @media (max-width: 1100px) {
+      .hero,
+      .main-layout,
+      .patient-banner {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar-stack {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 16px; }
+      .topbar,
+      .screening-top,
+      .provider-top,
+      .analytics-top,
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .metric-grid,
+      .key-details,
+      .mini-stat-row {
+        grid-template-columns: 1fr;
+      }
+
+      .bar-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">PR</div>
+        <div>
+          <h1>PREPARE</h1>
+          <p>Pre-Visit Preventive Activation and Routing Engine</p>
+        </div>
+      </div>
+
+      <div class="view-switcher" aria-label="View switcher">
+        <button class="tab-btn active" data-view="patient">Patient View</button>
+        <button class="tab-btn" data-view="provider">Provider View</button>
+        <button class="tab-btn" data-view="analytics">Health System View</button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <section class="panel hero-card">
+        <div class="eyebrow">Prototype concept demo</div>
+        <h2>Turn preventive eligibility into action before the wellness visit even begins.</h2>
+        <p>
+          This front-end prototype demonstrates a patient-facing, provider-in-the-loop workflow that identifies overdue preventive care, explains options in plain language, captures patient preference, routes requests to the clinician, and transforms uptake into measurable demand signals for health system planning.
+        </p>
+        <div class="metric-grid">
+          <div class="metric">
+            <span class="label">Primary goal</span>
+            <strong>Increase screening completion</strong>
+            <small>Move preventive decisions out of rushed visits and into a structured pre-visit workflow.</small>
+          </div>
+          <div class="metric">
+            <span class="label">Clinical safety model</span>
+            <strong>Physician in the loop</strong>
+            <small>Patients can express preference, but all final orders remain under clinician review and approval.</small>
+          </div>
+          <div class="metric">
+            <span class="label">Population health value</span>
+            <strong>Reveal latent demand</strong>
+            <small>Demand for screenings becomes visible before missed care disappears into the background.</small>
+          </div>
+          <div class="metric">
+            <span class="label">Strategic leverage</span>
+            <strong>Operational planning signal</strong>
+            <small>Completion patterns, wait times, and patient choices can guide staffing and facility expansion.</small>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel highlight-list">
+        <h3>Why this concept matters</h3>
+        <div class="highlight-item">
+          <div class="dot"></div>
+          <div>
+            <strong>Not just reminders</strong>
+            <p>This gives patients understandable choices, not passive notifications that are easy to ignore.</p>
+          </div>
+        </div>
+        <div class="highlight-item">
+          <div class="dot"></div>
+          <div>
+            <strong>Protects clinic time</strong>
+            <p>Preventive conversations start before the visit, so the encounter can focus on review and barriers rather than first exposure.</p>
+          </div>
+        </div>
+        <div class="highlight-item">
+          <div class="dot"></div>
+          <div>
+            <strong>Equity-oriented design</strong>
+            <p>Low-screening communities may not have low need. They may have low activation, low clarity, and low system support.</p>
+          </div>
+        </div>
+        <div class="highlight-item">
+          <div class="dot"></div>
+          <div>
+            <strong>Planning value</strong>
+            <p>When uptake rises, health systems can use real workflow data to identify bottlenecks and invest where preventive demand is growing.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="main-layout">
+      <main>
+        <section id="patient" class="section active">
+          <div class="panel card">
+            <div class="section-header">
+              <div>
+                <h3>Patient-facing pre-visit activation</h3>
+                <p>A mobile-friendly MyChart-style message that explains what the patient is due for and why it matters.</p>
+              </div>
+              <div class="pill">Upcoming annual wellness visit in 12 days</div>
+            </div>
+
+            <div class="patient-banner">
+              <div>
+                <h4>Hello Ms. Carter, let’s get ready for your upcoming wellness visit</h4>
+                <p>
+                  Before your visit, we want to help you review preventive screenings you may be eligible for. Completing these tests early can help your doctor focus on next steps during the visit instead of starting from scratch.
+                </p>
+                <div class="key-details">
+                  <div class="detail-box">
+                    <span>Primary care appointment</span>
+                    <strong>April 14 at 10:00 AM</strong>
+                  </div>
+                  <div class="detail-box">
+                    <span>Pre-visit checklist progress</span>
+                    <strong>2 of 4 steps complete</strong>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="detail-box" style="height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                  <span>Why this helps</span>
+                  <strong style="margin-bottom: 10px;">You can review options before your appointment.</strong>
+                  <p style="margin: 0;">Your doctor will still review and approve the final plan. This step helps you understand your choices and move faster if you want to act now.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="screening-list">
+              <article class="screening-card">
+                <div class="screening-top">
+                  <div>
+                    <h4>Colon cancer screening</h4>
+                    <p>Starting at your age, checking for colon cancer is important because problems can begin before symptoms show up. Finding concerns early may make treatment easier and more effective.</p>
+                  </div>
+                  <div class="status priority">Action recommended</div>
+                </div>
+
+                <div class="option-grid" data-group="colon">
+                  <button class="option-btn selected">
+                    Colonoscopy
+                    <small>Looks directly inside the colon. Usually done less often, but it requires scheduling, bowel prep, and a procedure visit.</small>
+                  </button>
+                  <button class="option-btn">
+                    Stool-based test
+                    <small>Done at home. Easier to start quickly, but must be repeated more often and may still lead to colonoscopy if abnormal.</small>
+                  </button>
+                </div>
+
+                <p class="microcopy">
+                  <strong>What abnormal results may mean:</strong> An abnormal stool test or colonoscopy can suggest polyps or signs that need more evaluation. It does not always mean cancer, but it does mean follow-up is important.
+                </p>
+
+                <div class="action-row">
+                  <button class="action-btn">Send my preference to my doctor</button>
+                  <button class="secondary-btn">Read this in simpler language</button>
+                </div>
+              </article>
+
+              <article class="screening-card">
+                <div class="screening-top">
+                  <div>
+                    <h4>Breast cancer screening</h4>
+                    <p>Breast screening can help find changes early, before they are easy to notice. Early detection may lead to more options and better outcomes.</p>
+                  </div>
+                  <div class="status recommended">Recommended soon</div>
+                </div>
+
+                <div class="option-grid" data-group="breast">
+                  <button class="option-btn selected">
+                    Screening mammogram
+                    <small>An imaging test used to look for changes in the breast before symptoms appear. Usually quick, but it requires an imaging appointment.</small>
+                  </button>
+                </div>
+
+                <p class="microcopy">
+                  <strong>What abnormal results may mean:</strong> Many abnormal mammograms lead to more pictures, not a cancer diagnosis. Follow-up helps clarify what is normal and what needs more attention.
+                </p>
+
+                <div class="action-row">
+                  <button class="action-btn">Request mammogram order</button>
+                  <button class="secondary-btn">Compare scheduling locations</button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="provider" class="section">
+          <div class="panel card">
+            <div class="section-header">
+              <div>
+                <h3>Provider-facing review and routing</h3>
+                <p>Patients can activate the process, but clinicians retain final approval for orders, modifications, and deferrals.</p>
+              </div>
+              <div class="provider-badge">Physician review required</div>
+            </div>
+
+            <div class="provider-list">
+              <article class="provider-card">
+                <div class="provider-top">
+                  <div>
+                    <h4>New pre-visit prevention request</h4>
+                    <p><strong>Patient:</strong> Angela Carter, 52 years old<br /><strong>Visit type:</strong> Annual wellness visit in 12 days<br /><strong>Context:</strong> Patient reviewed options and selected preferred screening pathways.</p>
+                  </div>
+                  <div class="status ready">Ready for review</div>
+                </div>
+
+                <div class="mini-stat-row">
+                  <div class="mini-stat">
+                    <span>Selected preference</span>
+                    <strong>Colonoscopy</strong>
+                  </div>
+                  <div class="mini-stat">
+                    <span>Secondary preventive need</span>
+                    <strong>Mammogram</strong>
+                  </div>
+                  <div class="mini-stat">
+                    <span>Patient completion intent</span>
+                    <strong>High</strong>
+                  </div>
+                </div>
+
+                <div class="toolbar">
+                  <button class="approve-btn">Approve requested orders</button>
+                  <button class="ghost-btn">Modify selection</button>
+                  <button class="ghost-btn">Defer to visit discussion</button>
+                </div>
+
+                <p class="microcopy">
+                  The patient selected colonoscopy after reviewing a plain-language comparison of colonoscopy versus stool-based testing. Provider may approve, change to stool testing, or defer and document why.
+                </p>
+              </article>
+
+              <article class="ehr-box">
+                <h4>Suggested EHR routing message</h4>
+                <p>This is the type of inbox or in-basket message the clinician would receive after patient selection.</p>
+                <div class="ehr-code">PREPARE PRE-VISIT SCREENING REQUEST
+Patient: Angela Carter
+Upcoming visit: Annual Wellness, 04/14/2026
+
+Eligible screenings reviewed by patient:
+- Colon cancer screening
+- Breast cancer screening
+
+Patient selections:
+- Colonoscopy requested
+- Mammogram requested
+
+Recommended next action:
+[ ] Approve orders now
+[ ] Modify order pathway
+[ ] Defer to appointment discussion
+
+If deferred, document brief reason:
+__________________________________</div>
+              </article>
+
+              <article class="ehr-box">
+                <h4>Sample smartphrase concept</h4>
+                <p>Prototype documentation language that could support a future EHR workflow.</p>
+                <div class="ehr-code">.PREPARESCREEN
+Pre-visit preventive care reviewed through patient portal.
+Patient reviewed due screenings and selected preferred options.
+Discussed that final orders remain subject to clinical review.
+
+Screenings reviewed:
+[ ] Colon cancer screening
+[ ] Breast cancer screening
+[ ] Cervical cancer screening
+[ ] Lung cancer screening
+[ ] Vaccinations
+
+Selected plan:
+__________________________________
+Approved / Modified / Deferred by provider.
+Reason if deferred:
+__________________________________</div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="analytics" class="section">
+          <div class="panel card">
+            <div class="section-header">
+              <div>
+                <h3>Health system demand intelligence layer</h3>
+                <p>Once uptake becomes visible, health systems can use workflow data to identify demand, bottlenecks, and service expansion needs.</p>
+              </div>
+              <div class="pill">Illustrative operations dashboard</div>
+            </div>
+
+            <div class="analytics-list">
+              <article class="analytics-card">
+                <div class="analytics-top">
+                  <div>
+                    <h4>Preventive demand signals by service line</h4>
+                    <p>Illustrative example showing how patient activation could reveal growing need before missed care simply appears as low historical demand.</p>
+                  </div>
+                  <div class="status ready">Live planning value</div>
+                </div>
+
+                <div class="chart-bars">
+                  <div class="bar-row">
+                    <span>Colonoscopy requests</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 82%;"></div></div>
+                    <strong>82</strong>
+                  </div>
+                  <div class="bar-row">
+                    <span>FIT test requests</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 56%;"></div></div>
+                    <strong>56</strong>
+                  </div>
+                  <div class="bar-row">
+                    <span>Mammogram requests</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 74%;"></div></div>
+                    <strong>74</strong>
+                  </div>
+                  <div class="bar-row">
+                    <span>Lung CT requests</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 29%;"></div></div>
+                    <strong>29</strong>
+                  </div>
+                </div>
+              </article>
+
+              <article class="analytics-card">
+                <div class="analytics-top">
+                  <div>
+                    <h4>Operational insights generated from uptake</h4>
+                    <p>These metrics are hypothetical, but they show the strategic value of connecting pre-visit preventive activation to health system planning.</p>
+                  </div>
+                  <div class="status recommended">Planning insight</div>
+                </div>
+
+                <div class="mini-stat-row">
+                  <div class="mini-stat">
+                    <span>Colonoscopy wait time</span>
+                    <strong>7.5 weeks</strong>
+                  </div>
+                  <div class="mini-stat">
+                    <span>Portal-to-order conversion</span>
+                    <strong>63%</strong>
+                  </div>
+                  <div class="mini-stat">
+                    <span>Order-to-completion rate</span>
+                    <strong>48%</strong>
+                  </div>
+                </div>
+
+                <p class="microcopy">
+                  If one region shows high patient intent but poor completion because scheduling delays exceed several weeks, the health system can identify an infrastructure problem rather than assuming low patient motivation.
+                </p>
+              </article>
+
+              <article class="analytics-card">
+                <h4>What this data could help leaders decide</h4>
+                <div class="timeline">
+                  <div class="timeline-item">
+                    <div class="timeline-step">1</div>
+                    <div>
+                      <strong>Where demand is rising</strong>
+                      <p>Identify service lines and zip codes where patients are choosing screening but capacity is limited.</p>
+                    </div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-step">2</div>
+                    <div>
+                      <strong>Where bottlenecks occur</strong>
+                      <p>Separate failures of activation from failures of scheduling, staffing, transportation, or site access.</p>
+                    </div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-step">3</div>
+                    <div>
+                      <strong>Where to invest</strong>
+                      <p>Support decisions about endoscopy slots, imaging access, navigation staff, outreach teams, and future facility planning.</p>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="sidebar-stack">
+        <div class="panel card">
+          <div class="section-header" style="margin-bottom: 12px;">
+            <div>
+              <h3>Concept flow</h3>
+              <p>Simple enough to demo, strong enough to explain the full system story.</p>
+            </div>
+          </div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-step">1</div>
+              <div>
+                <strong>Trigger</strong>
+                <p>Patient receives a message before the wellness visit because preventive care gaps are identified in advance.</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-step">2</div>
+              <div>
+                <strong>Educate</strong>
+                <p>Options are explained in plain language, with clear descriptions of why the test matters and what next steps may look like.</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-step">3</div>
+              <div>
+                <strong>Select</strong>
+                <p>Patient expresses preference rather than staying passive or waiting until the visit for first exposure.</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-step">4</div>
+              <div>
+                <strong>Approve</strong>
+                <p>Clinician reviews, approves, modifies, or defers. The provider remains the final decision-maker.</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-step">5</div>
+              <div>
+                <strong>Measure</strong>
+                <p>Choices, orders, and completion become measurable signals that can guide population health and operations planning.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel card">
+          <div class="section-header" style="margin-bottom: 12px;">
+            <div>
+              <h3>Positioning language</h3>
+              <p>How to describe this concept when showing it to faculty, ACPM, or health system leaders.</p>
+            </div>
+          </div>
+          <div class="highlight-item" style="border-top: none; padding-top: 0;">
+            <div class="dot"></div>
+            <div>
+              <strong>Best concise description</strong>
+              <p>An AI-assisted, physician-supervised pre-visit preventive care activation workflow that converts eligibility into action and demand visibility.</p>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <div class="dot"></div>
+            <div>
+              <strong>What makes it different</strong>
+              <p>It does not stop at reminders. It creates patient understanding, provider routing, and system-level planning signals.</p>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <div class="dot"></div>
+            <div>
+              <strong>What not to claim</strong>
+              <p>Avoid saying the AI independently decides care. Keep the physician-in-the-loop model front and center.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="footer-note">
+      Prototype only. Data values and workflows shown here are illustrative and meant for concept demonstration, not live clinical use.
+    </div>
+  </div>
+
+  <script>
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.section');
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const view = button.dataset.view;
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+        sections.forEach(section => {
+          section.classList.toggle('active', section.id === view);
+        });
+      });
+    });
+
+    const optionGroups = document.querySelectorAll('.option-grid');
+    optionGroups.forEach(group => {
+      const buttons = group.querySelectorAll('.option-btn');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+      });
+    });
+  </script>
+</body>
+</html>
